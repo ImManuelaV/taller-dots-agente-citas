@@ -1,0 +1,66 @@
+{
+  "name": "W3 - Errores",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "70fbbfa3-180c-4705-847a-a509b99b10fe",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "REEMPLAZAR_CORREO",
+        "subject": "=Error en {{ $json.workflow.name }}",
+        "message": "=Workflow: {{ $json.workflow.name }} \nNodo:  {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }} \nEjecución: {{ $json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d083234b-df9b-43f4-a9b2-f96d72ef27c1",
+      "name": "Send a message",
+      "webhookId": "5c46484a-4243-48a9-8010-d3112300b958",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Gmail AI automation"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "60ba4440-fda4-41f7-9deb-22fa8c776c30",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "REEMPLAZAR_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "b5TxAb1w8TDpEzbE",
+  "tags": []
+}

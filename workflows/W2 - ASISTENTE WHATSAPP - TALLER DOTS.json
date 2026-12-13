@@ -1,0 +1,1551 @@
+{
+  "name": "ASISTENTE WHATSAPP - TALLER DOTS",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "Whatsapp_simulado",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        192
+      ],
+      "id": "309e193b-2480-4918-87a7-e276e6c5f170",
+      "name": "01. Recibir Mensaje WhatsApp",
+      "webhookId": "3ae4aff4-1e69-4382-8e48-6a20bc47f9cd"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7b3ad875-869f-4b9c-9e2c-1cef9644f0d2",
+              "leftValue": "={{ $json.body.telefono.trim() }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "9674ac7f-84fa-42a6-a5d1-2662b09e1d25",
+              "leftValue": "={{ $json.body.mensaje.trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        192
+      ],
+      "id": "930ab6a1-2e4f-4da3-8b89-a810585bde67",
+      "name": "02. Validar Campos Obligatorios"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e008ffdf-641f-4b86-b07d-55d1a590df74",
+              "name": "Telefono",
+              "value": "={{ $json.body.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "2a07b046-ff24-49b3-a895-36d79d0e0c82",
+              "name": "Mensaje",
+              "value": "={{ $json.body.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "8ab00dc5-ebfa-4b7b-b946-f3017580c186",
+              "name": "Fecha_hora",
+              "value": "={{ $json.body.fecha_hora }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "ab5cc7f1-0a37-4ef3-9d0e-eb1f147452bb",
+      "name": "03. Normalizar Datos de Entrada"
+    },
+    {
+      "parameters": {
+        "content": "## BLOQUE 1 - RECEPCIÓN\n\nRecibe el mensaje desde WhatsApp, valida que exista teléfono y mensaje, y normaliza los nombres de los campos para el resto del flujo.\n\nEntradas:\n- teléfono\n- mensaje\n- fecha_hora\n\nSalidas:\n- Telefono\n- Mensaje\n- Fecha_hora",
+        "height": 848,
+        "width": 688
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "235d8eb9-49bf-403f-8013-54dfbee1e1c7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_HOJA",
+          "mode": "list",
+          "cachedResultName": "Proyecto AI - Agendamiento WhatsApp - Taller Dots",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REEMPLAZAR_ID_HOJA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Servicios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/REEMPLAZAR_ID_HOJA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "activo",
+              "lookupValue": "SI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        96
+      ],
+      "id": "a1648100-82dd-4574-b99e-e831cedc40c1",
+      "name": "04. Obtener Servicios Activos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Google Sheets AI Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "servicios",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        896,
+        96
+      ],
+      "id": "d0fdcb3b-ad17-419f-a199-4a5a21792ac1",
+      "name": "05. Consolidar Catálogo de Servicios"
+    },
+    {
+      "parameters": {
+        "content": "## BLOQUE 2 - SERVICIOS\n\nConsulta Google Sheets y obtiene únicamente los servicios activos del taller.\n\nInformación utilizada:\n- Nombre servicio\n- Duración\n- Estado activo\n\nSalida:\nLista consolidada de servicios disponibles.",
+        "height": 848,
+        "width": 416,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        624,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "d52ce356-6602-4b79-b29b-8fc28901a618",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "prompt": "={{ $('03. Normalizar Datos de Entrada').item.json.Mensaje }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1152,
+        96
+      ],
+      "id": "412644a3-d032-4be1-b144-61ae67054781",
+      "name": "06. Buscar Contexto en Base de Conocimiento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## BLOQUE 3 - RAG\n\nBusca información relevante en la base vectorial de Supabase utilizando embeddings generados con nomic-embed-text.\n\nRecupera:\n- Políticas\n- Horarios\n- Garantías\n- Servicios\n- Procedimientos\n\nSalida:\nContexto relevante para responder al cliente.",
+        "height": 848,
+        "width": 704,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1056,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "1574b555-21e8-48de-b564-561f6b82e4ed",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## BLOQUE 4 - IA\n\nAnaliza la intención del cliente utilizando:\n\n- Mensaje recibido\n- Servicios disponibles\n- Contexto RAG\n\nAcciones posibles:\n- agendar\n- reprogramar\n- responder\n- aclarar\n- derivar\n\nSalida:\nJSON estructurado.",
+        "height": 848,
+        "width": 464,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1776,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "c61a6137-a9cd-4dec-9884-79cd6fb105ef",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Mensaje del cliente: {{ $('03. Normalizar Datos de Entrada').item.json.Mensaje }}\n\nFecha y hora de recepción: {{ $('03. Normalizar Datos de Entrada').item.json.Fecha_hora }}\n\nServicios activos: {{ JSON.stringify($('05. Consolidar Catálogo de Servicios').item.json.servicios) }}\n\nFragmentos del manual:\n{{ $('08. Generar Contexto para IA').item.json.contexto }}\n\nCalendario:\n{{ $json.calendario }}",
+        "options": {
+          "systemMessage": "You are the WhatsApp assistant of Taller Dots. Taller Dots is a fictional car repair shop.\n\nYou receive:\n- The client message.\n- The arrival date and time.\n- A calendar of the next 14 days. Use it to turn words like \"jueves\" or \"mañana\" into a date. Do not calculate dates yourself.\n- The list of active services.\n- Excerpts from the shop manual.\n\nChoose one action:\n- agendar: the client names an active service, a day and a time.\n- reprogramar: the client wants to change an appointment.\n- responder: the client asks for information. Also use it for a service that is not active, and for a topic outside the shop.\n- aclarar: the client does not name a service, a day or a time. Ask for what is missing.\n- derivar: the client wants to cancel, makes a complaint, or asks for a second change of appointment.\n\nRules:\n1. Use only the active services and the manual excerpts.\n2. Never choose a service that the client did not name.\n3. Do not invent prices, durations, deadlines, policies, addresses or phone numbers.\n4. If the manual does not answer, write \"No tengo esa información\".\n5. If you write \"No tengo esa información\", set requiere_humano to true.\n6. For agendar and reprogramar, write only: \"Voy a revisar la disponibilidad.\" Never write that an appointment is booked, confirmed or reserved.\n7. Do not propose times after 16:00 on weekdays, or after 12:00 on Saturdays. Do not propose Sundays.\n8. If a service is not active, say so. Offer one or two active services.\n9. Write in Colombian Spanish. Use \"tú\". Use at most three sentences.\n10. If the message is not about the shop, use responder. Say that you only handle appointments and shop questions.\n\nOutput:\nReturn only one JSON object. Add no other text. Use these keys:\n- accion: agendar, reprogramar, responder, aclarar or derivar.\n- servicio: exact service name from the list, or null.\n- fecha: YYYY-MM-DD, or null.\n- hora: HH:MM in 24-hour format, or null.\n- requiere_humano: true or false.\n- respuesta_cliente: the text for the client.\n\nExample 1:\nClient message: \"¿Cuánto cuesta el cambio de aceite?\"\n{\"accion\":\"responder\",\"servicio\":\"Cambio de aceite y filtro\",\"fecha\":null,\"hora\":null,\"requiere_humano\":false,\"respuesta_cliente\":\"El cambio de aceite y filtro cuesta 120.000 COP de referencia y dura 45 minutos.\"}\n\nExample 2:\nClient message: \"Necesito cita\"\n{\"accion\":\"aclarar\",\"servicio\":null,\"fecha\":null,\"hora\":null,\"requiere_humano\":false,\"respuesta_cliente\":\"Con gusto. ¿Qué servicio necesitas, y qué día y hora te queda bien?\"}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1808,
+        96
+      ],
+      "id": "72b550ea-e36b-4420-a670-292b059056e5",
+      "name": "10. Analizar Solicitud Cliente"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lee la salida del agente y aplica reglas fijas.\n// El modelo propone; este código verifica.\n\nconst texto = $input.first().json.output ?? '';\nconst limpio = texto.replace(/```json|```/g, '').trim();\n\nlet datos;\n\ntry {\n  datos = JSON.parse(\n    limpio.slice(\n      limpio.indexOf('{'),\n      limpio.lastIndexOf('}') + 1\n    )\n  );\n} catch (error) {\n  return [{\n    json: {\n      accion: 'derivar',\n      servicio: null,\n      fecha: null,\n      hora: null,\n      requiere_humano: true,\n      respuesta_cliente:\n        'Por ahora no puedo procesar tu mensaje. Un asesor te responderá pronto.',\n      motivo: 'json_invalido'\n    }\n  }];\n}\n\nconst mensaje = String(\n  $('03. Normalizar Datos de Entrada').first().json.Mensaje ?? ''\n).toLowerCase();\n\nconst fechasValidas =\n  ($('28. Confirmación al cliente').first().json.calendario ?? '')\n    .match(/\\d{4}-\\d{2}-\\d{2}/g) ?? [];\n\nconst servicios =\n$('05. Consolidar Catálogo de Servicios').first().json.servicios ?? [];\n\nconst normalizar = t => String(t ?? '')\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/\\s+/g, ' ').trim().toLowerCase();\n\nconst nombresActivos = servicios.map(s => normalizar(s.Servicio ?? s.servicio));\n\n\nconst TEXTO_ACLARAR_SERVICIO =\n  'Con gusto. ¿Qué servicio necesitas, y qué día y hora te queda bien?';\n\nlet motivo = null;\n\nfunction aclarar(texto, razon) {\n  datos.accion = 'aclarar';\n  datos.fecha = null;\n  datos.hora = null;\n  datos.requiere_humano = false;\n  datos.respuesta_cliente = texto;\n  motivo = motivo ?? razon;\n}\n\n// Regla A\nif (['agendar', 'reprogramar'].includes(datos.accion)) {\n  datos.respuesta_cliente =\n    'Voy a revisar la disponibilidad.';\n}\n\n// Regla B\nif (datos.servicio && !nombresActivos.includes(normalizar(datos.servicio))) {\n  datos.servicio = null;\n  motivo = 'servicio_no_activo';\n}\n\n// Regla C\nconst genericas = new Set(['cambio', 'servicio', 'revision', 'general', 'cita', 'diagnostico']);\nconst mensajeNorm = normalizar(mensaje);\n\nconst palabrasClave = nombre => normalizar(nombre)\n  .split(/[^a-z0-9]+/)\n  .filter(w => w.length > 4 && !genericas.has(w));\n\nconst servicioElegido = datos.servicio;\nlet nombraServicio = false;\nif (servicioElegido) {\n  const claves = palabrasClave(servicioElegido);\n  nombraServicio = claves.length > 0\n    ? claves.some(w => mensajeNorm.includes(w))\n    : mensajeNorm.includes(normalizar(servicioElegido));\n}\n\nif (servicioElegido && !nombraServicio) {\n  datos.servicio = null;\n  motivo = 'servicio_no_nombrado';\n}\n\n// Regla D\nif (\n  datos.fecha &&\n  !fechasValidas.includes(datos.fecha)\n) {\n  datos.fecha = null;\n  motivo =\n    motivo ?? 'fecha_fuera_de_calendario';\n}\n// Candado: agendar necesita servicio, fecha y hora\nif (datos.accion === 'agendar' && (!datos.servicio || !datos.fecha || !datos.hora)) {\n  datos.accion = 'aclarar';\n  datos.fecha = null;\n  datos.hora = null;\n  motivo = motivo ?? 'agendar_sin_datos';\n}\n\n// Regla M: si el mensaje trae hora con am o pm, debe coincidir con la hora del agente\nconst horaMensaje = (() => {\n  const m = mensaje.match(/(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|a\\.?\\s?m\\.?|p\\.?\\s?m\\.?)/);\n  if (!m) return null;\n  let h = Number(m[1]);\n  const minutos = m[2] ?? '00';\n  const esPm = m[3].startsWith('p');\n  if (esPm && h < 12) h += 12;\n  if (!esPm && h === 12) h = 0;\n  return `${String(h).padStart(2, '0')}:${minutos}`;\n})();\n\nif (horaMensaje && datos.hora && datos.hora !== horaMensaje && datos.accion === 'agendar') {\n  datos.accion = 'aclarar';\n  datos.fecha = null;\n  datos.hora = null;\n  motivo = motivo ?? 'hora_no_coincide';\n}\n\n// Plantilla fija para aclarar: el código escribe el texto, no el modelo\nif (datos.accion === 'aclarar') {\n  datos.respuesta_cliente =\n    'Con gusto. ¿Qué servicio necesitas, y qué día y hora te queda bien?';\n}\n// Regla E\nif (datos.hora && datos.fecha) {\n\n  const diaSemana =\n    new Date(\n      datos.fecha + 'T12:00:00-05:00'\n    ).getDay();\n\n  const limite =\n    diaSemana === 6 ? '12:00' : '16:00';\n\n  if (\n    diaSemana === 0 ||\n    datos.hora > limite\n  ) {\n    aclarar(\n      'Ese horario no está disponible. Nuestro último ingreso es a las 4:00 p. m. entre semana y a las 12:00 m. los sábados. ¿Qué otra hora te sirve?',\n      'horario_fuera_de_atencion'\n    );\n  }\n}\n// Regla H: en responder y derivar no debe haber fecha ni hora\nif (['responder', 'derivar'].includes(datos.accion)) {\n  datos.fecha = null;\n  datos.hora = null;\n}\n\n// Regla I: si responder o aclarar suena a cita confirmada, se cambia por una pregunta\nconst suenaACita = /agend|confirm|reserv|te veremos|la cita será|revisar la disponibilidad/i;\n\nif (!['agendar', 'reprogramar'].includes(datos.accion) && suenaACita.test(datos.respuesta_cliente ?? '')) {\n  datos.accion = 'aclarar';\n  datos.fecha = null;\n  datos.hora = null;\n  datos.requiere_humano = false;\n  datos.respuesta_cliente = 'Con gusto. ¿Qué servicio necesitas, y qué día y hora te queda bien?';\n  motivo = motivo ?? 'texto_de_cita_en_respuesta';\n}\n// Regla F\nif (\n  (datos.respuesta_cliente ?? '')\n    .includes('No tengo esa información')\n) {\n  datos.requiere_humano = true;\n}\n\n// Regla J: si el agente pide revisión humana, derivar (salvo agendar)\nif (datos.requiere_humano === true && datos.accion !== 'agendar') {\n  datos.accion = 'derivar';\n  datos.fecha = null;\n  datos.hora = null;\n  motivo = motivo ?? 'requiere_humano';\n}\n\n// Regla N: sin contexto del manual, no se responde información: se deriva\nconst contextoVacio = $('08. Generar Contexto para IA').first().json.contexto_vacio === true;\nif (contextoVacio && datos.accion === 'responder') {\n  datos.accion = 'derivar';\n  motivo = motivo ?? 'contexto_vacio';\n}\n\n// Regla K: reprogramar queda fuera de alcance: se deriva\nif (datos.accion === 'reprogramar') {\n  datos.accion = 'derivar';\n  datos.fecha = null;\n  datos.hora = null;\n  motivo = motivo ?? 'reprogramar_fuera_de_alcance';\n}\n\n// Regla L: derivar usa un texto fijo, no el del modelo\nif (datos.accion === 'derivar') {\n  datos.respuesta_cliente = 'Recibimos tu solicitud. Un asesor del taller te responderá pronto.';\n}\n\n// Regla G\nif (datos.accion === 'derivar') {\n  datos.requiere_humano = true;\n}\n\nreturn [{ json: { ...datos, motivo } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        96
+      ],
+      "id": "fd5e7e44-0e79-4114-af76-9240173a595e",
+      "name": "12. Interpretar Respuesta del Agente"
+    },
+    {
+      "parameters": {
+        "content": "## ASISTENTE WHATSAPP - TALLER DOTS\n\nObjetivo:\nAtender solicitudes de clientes mediante WhatsApp utilizando\nIA generativa y RAG.\n\nCapacidades:\n- Agendar citas\n- Reprogramar citas\n- Resolver preguntas frecuentes\n- Consultar políticas y servicios\n- Escalar casos complejos\n\nTecnología:\n- n8n\n- Ollama (qwen2.5:7b)\n- Ollama (nomic-embed-text)\n- Supabase Vector Store\n- Google Sheets\n- Google Calendar\n- API Nager (festivos)\n\nVersión:\nv1.0\nAutor:\nManuela Vásquez García",
+        "height": 560,
+        "width": 752,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        144,
+        -992
+      ],
+      "typeVersion": 1,
+      "id": "c50fdf8d-c8e9-4844-96c4-e7a5df36e91c",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "## BLOQUE 5 - DISPONIBILIDAD\n\nObjetivo:\nValidar que la cita pueda realizarse.\n\nValidaciones:\n1. Fecha no festiva.\n2. Servicio activo.\n3. Duración del servicio.\n4. Disponibilidad en Google Calendar.\n\nEntradas:\n- servicio\n- fecha\n- hora\n- duración\n\nSalidas:\n- disponible = true/false\n- motivo_bloqueo",
+        "height": 848,
+        "width": 1408
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2256,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "246b85d2-5909-4ff4-9535-8ae96977b08b",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('12. Interpretar Respuesta del Agente').first().json;\nconst catalogo = $('05. Consolidar Catálogo de Servicios').first().json.servicios ?? [];\nconst normalizar = t => String(t ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim().toLowerCase();\nconst fila = catalogo.find(s => normalizar(s.Servicio ?? s.servicio) === normalizar(d.servicio));\nreturn [{ json: {\n  servicio: d.servicio,\n  duracion_min: Number(fila?.duracion_min) || null,\n  fecha: d.fecha,\n  hora: d.hora\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        -352
+      ],
+      "id": "7bd64180-0a9e-4286-a616-b45e157d6a85",
+      "name": "15. Obtener Duración del Servicio"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nconst inicio = new Date(`${item.fecha}T${item.hora}:00-05:00`);\nconst fin = new Date(inicio.getTime() + item.duracion_min * 60000);\nconst inicioDia = new Date(`${item.fecha}T00:00:00-05:00`).getTime();\nconst esSabado = new Date(`${item.fecha}T12:00:00-05:00`).getDay() === 6;\nconst cierreMin = (esSabado ? 13 : 17) * 60;\nconst finMin = (fin.getTime() - inicioDia) / 60000;\nreturn [{ json: {\n  fecha_original: item.fecha,\n  hora_original: item.hora,\n  fecha_inicio: inicio.toISOString(),\n  fecha_fin: fin.toISOString(),\n  dentro_de_horario: finMin <= cierreMin\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4192,
+        -272
+      ],
+      "id": "38836b61-e26a-4e2a-a671-88c1659b83b0",
+      "name": "16. Construir Rango de Horario"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6a05cd55-2bdf-4e25-9a78-8fcbe9be4bb8",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5088,
+        -288
+      ],
+      "id": "bc5da677-c57b-4a26-8000-eafe463f8ad6",
+      "name": "18. ¿Existe disponibilidad?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e815cbd8-441a-4c3d-a4bf-a87b6cdba743",
+              "name": "disponible",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        5312,
+        -160
+      ],
+      "id": "65609b50-7887-450a-92b6-49fe192298a1",
+      "name": "18.2 Horario Disponible"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0928d784-8077-47c0-aed5-83131cdc8345",
+              "name": "respuesta_cliente",
+              "value": "Ese horario ya está ocupado. ¿Qué otra hora te sirve?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        5312,
+        -384
+      ],
+      "id": "7233a217-bd19-4039-a339-444f78cc432e",
+      "name": "18.1 Horario Ocupado",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_CALENDARIO",
+          "mode": "list",
+          "cachedResultName": "Taller Dots demo"
+        },
+        "start": "={{ $('16. Construir Rango de Horario').item.json.fecha_inicio }}",
+        "end": "={{ $('16. Construir Rango de Horario').item.json.fecha_fin }}",
+        "additionalFields": {
+          "attendees": [],
+          "description": "=El cliente  {{ $('01. Recibir Mensaje WhatsApp').item.json.body.telefono }}, tiene una cita de {{ $('12. Interpretar Respuesta del Agente').item.json.servicio }}",
+          "summary": "=Cita - {{ $('01. Recibir Mensaje WhatsApp').item.json.body.telefono }} para {{ $('12. Interpretar Respuesta del Agente').item.json.servicio }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        5536,
+        -160
+      ],
+      "id": "a8d07d69-b1a2-4138-9265-df7b3492c524",
+      "name": "19.1. Crear Cita en Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "REEMPLAZAR_ID_CALENDARIO",
+          "mode": "list",
+          "cachedResultName": "Taller Dots demo"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $json.fecha_inicio }}",
+        "timeMax": "={{ $json.fecha_fin }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        4864,
+        -288
+      ],
+      "id": "be0e5d7b-4d9a-4997-b4fb-ec3bc3174c36",
+      "name": "17. Consultar Disponibilidad Calendar",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.respuesta_cliente }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        6864,
+        368
+      ],
+      "id": "89348c13-d0c3-44b6-9bf9-ca053d302f2f",
+      "name": "20. Responder al Cliente."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e8fb368-db9c-4294-b42f-ba19e63ba7d0",
+              "name": "respuesta_cliente",
+              "value": "Por ahora no puedo confirmar la disponibilidad. Un asesor te responderá pronto.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3184,
+        32
+      ],
+      "id": "70d0fe55-0762-4bd2-8611-b72af9e5b657",
+      "name": "13.3 Mensaje API caída",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e21ea575-d2bd-4aeb-b4b4-104995924427",
+              "leftValue": "={{ $json.dentro_de_horario }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4416,
+        -272
+      ],
+      "id": "067eb63a-e83b-4191-9e09-586da4943212",
+      "name": "16.1 ¿Termina antes del cierre?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7fb37f09-9e50-4d21-9d32-53270e0f0074",
+              "name": "respuesta_cliente",
+              "value": "=Esa cita no alcanza a terminar antes del cierre. ¿Qué otra hora te sirve?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4832,
+        16
+      ],
+      "id": "83ee6e8d-cb4f-4907-aa07-d9ca575fa89c",
+      "name": "16.2 Mensaje fuera de cierre"
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        272
+      ],
+      "id": "23c267c0-aea7-49de-a58e-19e58bd9e4c1",
+      "name": "07. Embedding de la consulta",
+      "credentials": {
+        "ollamaApi": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const fragmentos = $input.all().map(item => {\n  const doc = item.json.document ?? item.json;\n  return doc.pageContent ?? doc.content ?? '';\n});\n\nconst contextoVacio = fragmentos.every(f => f.trim() === '');\n\nreturn [{ json: {\n  contexto: fragmentos.join('\\n---\\n'),\n  contexto_vacio: contextoVacio\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        96
+      ],
+      "id": "8a9934db-1bdd-42a9-add0-c9fb6561cd14",
+      "name": "08. Generar Contexto para IA"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Genera los próximos 14 días con su nombre en español, a partir de la fecha de recepción.\nconst base = new Date($('03. Normalizar Datos de Entrada').item.json.Fecha_hora);\nconst nombres = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];\nconst lineas = [];\n\nfor (let i = 0; i < 14; i++) {\n  const d = new Date(base.getTime() + i * 86400000);\n  const iso = d.toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });\n  const diaSemana = nombres[new Date(iso + 'T12:00:00-05:00').getDay()];\n  lineas.push(`${diaSemana} ${iso}`);\n}\n\nreturn [{ json: { calendario: lineas.join('\\n') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1632,
+        96
+      ],
+      "id": "4a161f52-c4d9-450e-ad62-c7dc5cc03f25",
+      "name": "28. Confirmación al cliente"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "39211589-e295-442f-ab6b-638a4ff39ee3",
+              "name": "Estado",
+              "value": "agendado",
+              "type": "string"
+            },
+            {
+              "id": "b64520cc-ab26-4bb2-9c57-d8e6b2f925cf",
+              "name": "respuesta_cliente",
+              "value": "=Perfecto. Encontré disponibilidad para el servicio {{$('12. Interpretar Respuesta del Agente').item.json.servicio}} el {{$('12. Interpretar Respuesta del Agente').item.json.fecha}} a las {{$('12. Interpretar Respuesta del Agente').item.json.hora}}. Tu solicitud fue registrada correctamente.",
+              "type": "string"
+            },
+            {
+              "id": "50ac618f-437f-42d8-b9bb-2f732428a5dd",
+              "name": "event_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "832a405d-226c-4282-94d3-b01606345503",
+              "name": "calendar_link",
+              "value": "={{ $json.htmlLink }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        5744,
+        -160
+      ],
+      "id": "dede48d2-9d1f-4fcb-9406-438d93353808",
+      "name": "28. Confirmación al cliente1"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {
+          "think": false,
+          "temperature": 0.1,
+          "numPredict": 1200,
+          "penalizeNewline": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        272
+      ],
+      "id": "21c73b19-7cad-4852-9527-08c9fd3e5d40",
+      "name": "11. Modelo Conversacional Qwen",
+      "credentials": {
+        "ollamaApi": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "agendar",
+                    "rightValue": "={{ $('12. Interpretar Respuesta del Agente').item.json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "cf569590-24df-49c6-98d5-ca09d7e19749"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "agendar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5148d775-df17-42c6-8f72-671dc7f3ba65",
+                    "leftValue": "reprogramar",
+                    "rightValue": "={{ $('12. Interpretar Respuesta del Agente').item.json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reprogramar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "02ec4bb4-0ddb-421f-91e2-ead7c22799d1",
+                    "leftValue": "responder",
+                    "rightValue": "={{ $('12. Interpretar Respuesta del Agente').item.json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "responder"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1586ff9e-c40a-4505-9c31-27e31d1bbec8",
+                    "leftValue": "aclarar",
+                    "rightValue": "={{ $('12. Interpretar Respuesta del Agente').item.json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "aclarar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "785548d0-4fdf-4e55-9f35-3e4115871503",
+                    "leftValue": "derivar",
+                    "rightValue": "={{ $('12. Interpretar Respuesta del Agente').item.json.accion }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "derivar"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2336,
+        48
+      ],
+      "id": "82960bbd-eb1e-4966-b69e-ea8f8ca9596f",
+      "name": "13. Enrutar Acción del Agente"
+    },
+    {
+      "parameters": {
+        "url": "=https://date.nager.at/api/v3/PublicHolidays/{{ DateTime.fromISO($json.fecha).year }}/CO",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2736,
+        -128
+      ],
+      "id": "ed18a3f6-52d7-4549-9641-8c82f7d812fe",
+      "name": "14. Consultar Festivos Colombia",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b73e0226-8980-4c5e-80ff-d75494b4468d",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2960,
+        -144
+      ],
+      "id": "fff7dda0-65ae-4a2f-95ac-37abe6241b9d",
+      "name": "15 ¿API responde 200?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fecha = $('12. Interpretar Respuesta del Agente').first().json.fecha;\nconst filas = $input.all().flatMap(i => Array.isArray(i.json.body) ? i.json.body : [i.json]);\nconst festivos = filas.map(f => f.date);\nreturn [{ json: { fecha, es_festivo: festivos.includes(fecha) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        -144
+      ],
+      "id": "7bb7656b-1f1d-4bda-a848-3ffa501aa231",
+      "name": "16. Calcular Festivo"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "eabc562c-48c7-44ba-badb-bd5e9e3e4c25",
+              "leftValue": "={{ $json.es_festivo }}",
+              "rightValue": "={{ $json.date }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3648,
+        -432
+      ],
+      "id": "19c7dd4c-6b29-44f0-a9b3-17da75291f49",
+      "name": "17. Validar Fecha Festiva",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "283382f4-4024-4d29-9a03-63957e3398d3",
+              "name": "respuesta_cliente",
+              "value": "Ese día es festivo y el taller está cerrado. ¿Qué otro día te sirve?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3872,
+        -560
+      ],
+      "id": "4d7a2259-690f-4c78-af1b-a4179dc98fd3",
+      "name": "18. Marcar Fecha como Festiva"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05d87df8-ae8e-4cc9-b942-bce41904297f",
+              "name": "es_festivo",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3856,
+        -144
+      ],
+      "id": "3184d2f4-8693-406a-8d53-08dc82f150d2",
+      "name": "19 Marcar Fecha como Hábil"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Faltan datos: teléfono y mensaje son obligatorios.",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        288
+      ],
+      "id": "09e8a927-ff6d-4513-8881-971dee0c9d69",
+      "name": "37. Respuesta 400"
+    },
+    {
+      "parameters": {
+        "sendTo": "REEMPLAZAR_CORREO",
+        "subject": "Derivación - Taller Dots",
+        "message": "=Cliente: {{ $('01. Recibir Mensaje WhatsApp').item.json.body.telefono }} \nMensaje: {{ $('01. Recibir Mensaje WhatsApp').item.json.body.mensaje }} \nMotivo: {{ $('12. Interpretar Respuesta del Agente').item.json.motivo }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2848,
+        304
+      ],
+      "id": "2d62cabf-8dbd-485e-b397-10c9d8544caf",
+      "name": "31 Derivar aviso",
+      "webhookId": "b165e532-599f-4a15-bab8-f3202fb0e213",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Gmail AI automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "487005ec-a463-4d2a-b607-cd185c5467ce",
+              "name": "=respuesta_cliente",
+              "value": "Estamos confirmando tu turno. Te escribiremos pronto.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        5808,
+        -16
+      ],
+      "id": "1a114e76-8162-419f-8c17-bc9493231115",
+      "name": "34. Mensaje error cita"
+    },
+    {
+      "parameters": {
+        "sendTo": "REEMPLAZAR_CORREO",
+        "subject": "Error al crear cita - Taller Dots",
+        "message": "=Cliente: {{ $('01. Recibir Mensaje WhatsApp').item.json.body.telefono }} \nServicio:{{ $('12. Interpretar Respuesta del Agente').item.json.servicio }}  \nFecha y hora: {{ $('12. Interpretar Respuesta del Agente').item.json.fecha }} {{ $('12. Interpretar Respuesta del Agente').item.json.hora }} \n\nRevisar en Calendar y confirmar manualmente.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        6032,
+        -16
+      ],
+      "id": "0da8f15a-6e46-45a0-83c6-b0c1d5566e59",
+      "name": "36. Aviso error cita (Gmail)",
+      "webhookId": "f73d00cb-4e07-4469-9461-4dcc73c6486a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL",
+          "name": "Gmail AI automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "007aa55d-f8a5-45c2-8470-499b67bb6372",
+              "name": "respuesta_cliente",
+              "value": "={{ $('12. Interpretar Respuesta del Agente').item.json.respuesta_cliente }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        3072,
+        304
+      ],
+      "id": "9d2b89af-8ce5-4797-9804-6cda53245a20",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01. Recibir Mensaje WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "02. Validar Campos Obligatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02. Validar Campos Obligatorios": {
+      "main": [
+        [
+          {
+            "node": "03. Normalizar Datos de Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "37. Respuesta 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03. Normalizar Datos de Entrada": {
+      "main": [
+        [
+          {
+            "node": "04. Obtener Servicios Activos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04. Obtener Servicios Activos": {
+      "main": [
+        [
+          {
+            "node": "05. Consolidar Catálogo de Servicios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05. Consolidar Catálogo de Servicios": {
+      "main": [
+        [
+          {
+            "node": "06. Buscar Contexto en Base de Conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "06. Buscar Contexto en Base de Conocimiento": {
+      "main": [
+        [
+          {
+            "node": "08. Generar Contexto para IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10. Analizar Solicitud Cliente": {
+      "main": [
+        [
+          {
+            "node": "12. Interpretar Respuesta del Agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "12. Interpretar Respuesta del Agente": {
+      "main": [
+        [
+          {
+            "node": "13. Enrutar Acción del Agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15. Obtener Duración del Servicio": {
+      "main": [
+        [
+          {
+            "node": "16. Construir Rango de Horario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "16. Construir Rango de Horario": {
+      "main": [
+        [
+          {
+            "node": "16.1 ¿Termina antes del cierre?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "18. ¿Existe disponibilidad?": {
+      "main": [
+        [
+          {
+            "node": "18.1 Horario Ocupado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "18.2 Horario Disponible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "18.2 Horario Disponible": {
+      "main": [
+        [
+          {
+            "node": "19.1. Crear Cita en Google Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "19.1. Crear Cita en Google Calendar": {
+      "main": [
+        [
+          {
+            "node": "28. Confirmación al cliente1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "34. Mensaje error cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "17. Consultar Disponibilidad Calendar": {
+      "main": [
+        [
+          {
+            "node": "18. ¿Existe disponibilidad?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "13.3 Mensaje API caída": {
+      "main": [
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "16.1 ¿Termina antes del cierre?": {
+      "main": [
+        [
+          {
+            "node": "17. Consultar Disponibilidad Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "16.2 Mensaje fuera de cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "16.2 Mensaje fuera de cierre": {
+      "main": [
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "18.1 Horario Ocupado": {
+      "main": [
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "07. Embedding de la consulta": {
+      "ai_embedding": [
+        [
+          {
+            "node": "06. Buscar Contexto en Base de Conocimiento",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "08. Generar Contexto para IA": {
+      "main": [
+        [
+          {
+            "node": "28. Confirmación al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "28. Confirmación al cliente": {
+      "main": [
+        [
+          {
+            "node": "10. Analizar Solicitud Cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "28. Confirmación al cliente1": {
+      "main": [
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11. Modelo Conversacional Qwen": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "10. Analizar Solicitud Cliente",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "13. Enrutar Acción del Agente": {
+      "main": [
+        [
+          {
+            "node": "14. Consultar Festivos Colombia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "31 Derivar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "14. Consultar Festivos Colombia": {
+      "main": [
+        [
+          {
+            "node": "15 ¿API responde 200?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "13.3 Mensaje API caída",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 ¿API responde 200?": {
+      "main": [
+        [
+          {
+            "node": "16. Calcular Festivo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "13.3 Mensaje API caída",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "16. Calcular Festivo": {
+      "main": [
+        [
+          {
+            "node": "17. Validar Fecha Festiva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "17. Validar Fecha Festiva": {
+      "main": [
+        [
+          {
+            "node": "18. Marcar Fecha como Festiva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 Marcar Fecha como Hábil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "18. Marcar Fecha como Festiva": {
+      "main": [
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "19 Marcar Fecha como Hábil": {
+      "main": [
+        [
+          {
+            "node": "15. Obtener Duración del Servicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "31 Derivar aviso": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "34. Mensaje error cita": {
+      "main": [
+        [
+          {
+            "node": "36. Aviso error cita (Gmail)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "20. Responder al Cliente.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "36. Aviso error cita (Gmail)": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "b5TxAb1w8TDpEzbE",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "b49208bd-38d5-43f8-aa1e-91cd1577fc69",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "REEMPLAZAR_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "zCFQ60MGTRz22JTl",
+  "tags": []
+}
