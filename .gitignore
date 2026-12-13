@@ -1,0 +1,7 @@
+# Notas de estudio: no se suben al repositorio
+notas/
+
+# Secretos: nunca se suben
+.env
+*.key
+*.pem
